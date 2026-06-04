@@ -1,0 +1,3224 @@
+DROP DATABASE IF EXISTS db1;
+CREATE DATABASE db1;
+USE db1;
+CREATE TABLE roles (
+    role_id INT PRIMARY KEY AUTO_INCREMENT,
+    role_name VARCHAR(20) NOT NULL
+);
+CREATE TABLE users (
+    login VARCHAR(40) PRIMARY KEY,
+    password_u VARCHAR(30) NOT NULL,
+    name_u VARCHAR(50) NOT NULL,
+    second_name VARCHAR(50) NOT NULL,
+    patronymic VARCHAR(60),
+    role_id INT,
+    FOREIGN KEY (role_id) REFERENCES roles(role_id)
+);
+CREATE TABLE address_point (
+    address_id INT PRIMARY KEY AUTO_INCREMENT,
+    index_ad VARCHAR(30) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    street VARCHAR(100) NOT NULL,
+    house_num VARCHAR(10) NOT NULL
+);
+CREATE TABLE categories (
+    category_id INT PRIMARY KEY AUTO_INCREMENT,
+    category_name VARCHAR(20) NOT NULL
+);
+CREATE TABLE providers (
+    provider_id INT PRIMARY KEY AUTO_INCREMENT,
+    provider_name VARCHAR(30) NOT NULL
+);
+CREATE TABLE manufacturers (
+    manuf_id INT PRIMARY KEY AUTO_INCREMENT,
+    manuf_name VARCHAR(30) NOT NULL
+);
+CREATE TABLE units (
+    unit_id INT PRIMARY KEY AUTO_INCREMENT,
+    unit_name VARCHAR(30) NOT NULL
+);
+CREATE TABLE name_product (
+    id_name_product INT PRIMARY KEY AUTO_INCREMENT,
+    name_product VARCHAR(40) NOT NULL
+);
+INSERT INTO name_product (name_product) VALUES 
+('Ботинки'),
+('Туфли'),
+('Полуботинки'),
+('Кроссовки');
+CREATE TABLE products (
+    product_id INT PRIMARY KEY AUTO_INCREMENT,
+    articul VARCHAR(10) NOT NULL UNIQUE,
+    id_name_product INT NOT NULL,
+    unit_id INT NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    provider_id INT NOT NULL,
+    manuf_id INT NOT NULL,
+    category_id INT NOT NULL,
+    discount DECIMAL(10, 2) NOT NULL,
+    amount INT NOT NULL,
+    description_p TEXT,
+    photo VARCHAR(100) DEFAULT 'picture.png',
+    FOREIGN KEY (id_name_product) REFERENCES name_product(id_name_product),
+    FOREIGN KEY (unit_id) REFERENCES units(unit_id),
+    FOREIGN KEY (provider_id) REFERENCES providers(provider_id),
+    FOREIGN KEY (manuf_id) REFERENCES manufacturers(manuf_id),
+    FOREIGN KEY (category_id) REFERENCES categories(category_id)
+);
+CREATE TABLE order_status (
+    status_id INT PRIMARY KEY AUTO_INCREMENT,
+    status_name VARCHAR(20) NOT NULL
+);
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY AUTO_INCREMENT,
+    date_order TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    date_delivary TIMESTAMP,
+    address_id INT NOT NULL,
+    login VARCHAR(40) NOT NULL,
+    code_u INT NOT NULL,
+    status_id INT NOT NULL,
+    FOREIGN KEY (address_id) REFERENCES address_point(address_id),
+    FOREIGN KEY (login) REFERENCES users(login),
+    FOREIGN KEY (status_id) REFERENCES order_status(status_id)
+);
+CREATE TABLE order_items (
+    item_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    amount INT NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+INSERT INTO roles VALUES
+(1, 'Администратор'),
+(2, 'Клиент'),
+(3, 'Менеджер');
+INSERT INTO categories VALUES
+(1, 'Мужская'),
+(2, 'Женская');
+INSERT INTO order_status VALUES
+(1, 'Новый'),
+(2, 'В обработке'),
+(3, 'Отправлен'),
+(4, 'Доставлен'),
+(5, 'Отменен');
+INSERT INTO units (unit_name) VALUES ('шт');
+INSERT INTO providers (provider_name) VALUES 
+('Kari'),
+('Обувь для вас');
+INSERT INTO manufacturers (manuf_name) VALUES 
+('Kari'),
+('Marco Tozzi'),
+('Рос'),
+('Rieker'),
+('Alessio Nesca'),
+('CROSBY');
+INSERT INTO address_point (address_id, index_ad, city, street, house_num) VALUES
+(1, '420151', 'Лесной', 'ул. Вишневая', '32'),
+(2, '125061', 'Лесной', 'ул. Подгорная', '8'),
+(3, '630370', 'Лесной', 'ул. Шоссейная', '24'),
+(4, '400562', 'Лесной', 'ул. Зеленая', '32'),
+(5, '614510', 'Лесной', 'ул. Маяковского', '47'),
+(6, '410542', 'Лесной', 'ул. Светлая', '46'),
+(7, '620839', 'Лесной', 'ул. Цветочная', '8'),
+(8, '443890', 'Лесной', 'ул. Коммунистическая', '1'),
+(9, '603379', 'Лесной', 'ул. Спортивная', '46'),
+(10, '603721', 'Лесной', 'ул. Гоголя', '41');
+INSERT INTO users (login, password_u, name_u, second_name, patronymic, role_id) VALUES
+('94d5ous@gmail.com', 'uzWC67', 'Весения', 'Никифорова', 'Николаевна', 1);
+INSERT INTO users (login, password_u, name_u, second_name, patronymic, role_id) VALUES
+('1diph5e@tutanota.com', '8ntwUp', 'Михаил', 'Степанов', 'Артёмович', 3);
+INSERT INTO users (login, password_u, name_u, second_name, patronymic, role_id) VALUES
+('5d4zbu@tutanota.com', 'rwVDh9', 'Анна', 'Михайлюк', 'Вячеславовна', 2);
+INSERT INTO products (product_id, articul, id_name_product, unit_id, price, provider_id, manuf_id, category_id, discount, amount, description_p, photo) VALUES
+(1, 'А112Т4', 1, 1, 4990.00, 1, 1, 2, 3, 6, 'Женские Ботинки демисезонные kari', '1.jpg'),
+(2, 'F635R4', 1, 1, 3244.00, 2, 2, 2, 2, 13, 'Ботинки Marco Tozzi женские демисезонные, размер 39, цвет бежевый', '2.jpg'),
+(3, 'H782T5', 2, 1, 4499.00, 1, 1, 1, 4, 5, 'Туфли kari мужские классика MYZ21AW-450A, размер 43, цвет: черный', '3.jpg'),
+(4, 'G783F5', 1, 1, 5900.00, 1, 3, 1, 2, 8, 'Мужские ботинки Рос-Обувь кожаные с натуральным мехом', '4.jpg'),
+(5, 'J384T6', 1, 1, 3800.00, 2, 4, 1, 2, 16, 'B3430/14 Полуботинки мужские Rieker', '5.jpg'),
+(6, 'D572U8', 4, 1, 4100.00, 2, 3, 1, 3, 6, '129615-4 Кроссовки мужские', '6.jpg'),
+(7, 'F572H7', 2, 1, 2700.00, 1, 2, 2, 2, 14, 'Туфли Marco Tozzi женские летние, размер 39, цвет черный', '7.jpg'),
+(8, 'D329H3', 3, 1, 1890.00, 2, 5, 2, 4, 4, 'Полуботинки Alessio Nesca женские 3-30797-47, размер 37, цвет: бордовый', '8.jpg'),
+(9, 'B320R5', 2, 1, 4300.00, 1, 4, 2, 2, 6, 'Туфли Rieker женские демисезонные, размер 41, цвет коричневый', '9.jpg'),
+(10, 'G432E4', 2, 1, 2800.00, 1, 1, 2, 3, 15, 'Туфли kari женские TR-YR-413017, размер 37, цвет: черный', '10.jpg'),
+(11, 'S213E3', 3, 1, 2156.00, 2, 6, 1, 3, 6, '407700/01-01 Полуботинки мужские CROSBY', '11.jpg');
+INSERT INTO orders (order_id, date_order, date_delivary, address_id, login, code_u, status_id) VALUES
+(1, '2025-02-27', '2025-04-20', 1, '1diph5e@tutanota.com', 901, 4);
+INSERT INTO order_items (order_id, product_id, amount) VALUES
+(1, 1, 2),   -- А112Т4
+(1, 2, 2);   -- F635R4
+INSERT INTO orders (order_id, date_order, date_delivary, address_id, login, code_u, status_id) VALUES
+(2, '2022-09-28', '2025-04-21', 1, '94d5ous@gmail.com', 902, 4);
+INSERT INTO order_items (order_id, product_id, amount) VALUES
+(2, 3, 1),   -- H782T5
+(2, 4, 1);   -- G783F5
+INSERT INTO orders (order_id, date_order, date_delivary, address_id, login, code_u, status_id) VALUES
+(3, '2025-03-21', '2025-04-22', 2, 'uth4iz@mail.com', 903, 4);
+INSERT INTO order_items (order_id, product_id, amount) VALUES
+(3, 5, 10),  -- J384T6
+(3, 6, 10);  -- D572U8
+INSERT INTO orders (order_id, date_order, date_delivary, address_id, login, code_u, status_id) VALUES
+(4, '2025-02-20', '2025-04-23', 1, 'yzls62@outlook.com', 904, 4);
+INSERT INTO order_items (order_id, product_id, amount) VALUES
+(4, 7, 5),   -- F572H7
+(4, 8, 4);   -- D329H3
+INSERT INTO orders (order_id, date_order, date_delivary, address_id, login, code_u, status_id) VALUES
+(5, '2025-03-17', '2025-04-24', 2, '1diph5e@tutanota.com', 905, 4);
+INSERT INTO order_items (order_id, product_id, amount) VALUES
+(5, 1, 2),   -- А112Т4
+(5, 2, 2);   -- F635R4
+INSERT INTO orders (order_id, date_order, date_delivary, address_id, login, code_u, status_id) VALUES
+(6, '2025-03-01', '2025-04-25', 2, '94d5ous@gmail.com', 906, 4);
+INSERT INTO order_items (order_id, product_id, amount) VALUES
+(6, 3, 1),   -- H782T5
+(6, 4, 1);   -- G783F5
+INSERT INTO orders (order_id, date_order, date_delivary, address_id, login, code_u, status_id) VALUES
+(7, '2025-02-28', '2025-04-26', 3, 'uth4iz@mail.com', 907, 4);
+INSERT INTO order_items (order_id, product_id, amount) VALUES
+(7, 5, 10),  -- J384T6
+(7, 6, 10);  -- D572U8
+INSERT INTO orders (order_id, date_order, date_delivary, address_id, login, code_u, status_id) VALUES
+(8, '2025-03-31', '2025-04-27', 3, 'yzls62@outlook.com', 908, 1);
+INSERT INTO order_items (order_id, product_id, amount) VALUES
+(8, 7, 5),   -- F572H7
+(8, 8, 4);   -- D329H3
+INSERT INTO orders (order_id, date_order, date_delivary, address_id, login, code_u, status_id) VALUES
+(9, '2025-04-02', '2025-04-28', 5, '1diph5e@tutanota.com', 909, 1);
+INSERT INTO order_items (order_id, product_id, amount) VALUES
+(9, 9, 5),   -- B320R5
+(9, 10, 1);  -- G432E4
+INSERT INTO orders (order_id, date_order, date_delivary, address_id, login, code_u, status_id) VALUES
+(10, '2025-04-03', '2025-04-29', 3, '1diph5e@tutanota.com', 910, 1);
+INSERT INTO order_items (order_id, product_id, amount) VALUES
+(10, 11, 5);  -- S213E3
+---------
+для того чтобы добавить фото в окно входа, надо qlabel + pixmap + scaledcontents
+авторизация
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>426</width>
+    <height>380</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Авторизация</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">background-color:white;</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout_2">
+    <item>
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout"/>
+      </item>
+      <item>
+       <widget class="QLabel" name="title_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>14</pointsize>
+         </font>
+        </property>
+        <property name="text">
+         <string>Вход в систему</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignCenter</set>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="login_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Логин:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="login_input">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="password_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Пароль:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="password_input">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="echoMode">
+         <enum>QLineEdit::Password</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="auth_button">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">background-color: #00FA9A</string>
+        </property>
+        <property name="text">
+         <string>Войти</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="guest_button">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">background-color: #00FA9A</string>
+        </property>
+        <property name="text">
+         <string>Войти как гость</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>426</width>
+     <height>26</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+-------------------
+карточка товара
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>696</width>
+    <height>319</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout_2">
+   <item>
+    <widget class="QFrame" name="product_frame">
+     <property name="styleSheet">
+      <string notr="true">background-color:white; border: 2px solid black;</string>
+     </property>
+     <property name="frameShape">
+      <enum>QFrame::StyledPanel</enum>
+     </property>
+     <property name="frameShadow">
+      <enum>QFrame::Raised</enum>
+     </property>
+     <layout class="QHBoxLayout" name="horizontalLayout_2">
+      <item>
+       <widget class="QFrame" name="photo_frame">
+        <property name="minimumSize">
+         <size>
+          <width>200</width>
+          <height>200</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>200</width>
+          <height>1000</height>
+         </size>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">background-color:white;  border: 2px solid black;</string>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Raised</enum>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_3">
+         <item>
+          <widget class="QLabel" name="photo_label">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="font">
+            <font>
+             <family>Times New Roman</family>
+            </font>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">border: 0</string>
+           </property>
+           <property name="text">
+            <string>Фото</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="info_frame">
+        <property name="styleSheet">
+         <string notr="true">background-color:white;  border: 1px solid black;</string>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Raised</enum>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_4">
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_3">
+           <item>
+            <widget class="QLabel" name="category_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border:0</string>
+             </property>
+             <property name="text">
+              <string>TextLabel</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label">
+             <property name="styleSheet">
+              <string notr="true">border:0</string>
+             </property>
+             <property name="text">
+              <string>|</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="name_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border:0</string>
+             </property>
+             <property name="text">
+              <string>TextLabel</string>
+             </property>
+             <property name="scaledContents">
+              <bool>false</bool>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="horizontalSpacer">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_5">
+           <item>
+            <widget class="QLabel" name="description_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="autoFillBackground">
+              <bool>false</bool>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border:0</string>
+             </property>
+             <property name="text">
+              <string>TextLabel</string>
+             </property>
+             <property name="scaledContents">
+              <bool>false</bool>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="manufacturer_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border:0</string>
+             </property>
+             <property name="text">
+              <string>TextLabel</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="provider_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border:0</string>
+             </property>
+             <property name="text">
+              <string>TextLabel</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="price_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border:0</string>
+             </property>
+             <property name="text">
+              <string>TextLabel</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_2">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border: none;</string>
+             </property>
+             <property name="text">
+              <string>TextLabel</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="colvo_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border:0</string>
+             </property>
+             <property name="text">
+              <string>TextLabel</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="discount_frame">
+        <property name="minimumSize">
+         <size>
+          <width>200</width>
+          <height>200</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>200</width>
+          <height>1000</height>
+         </size>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">background-color:white;  border: 2px solid black;</string>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Raised</enum>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout">
+         <item>
+          <widget class="QLabel" name="discount_label">
+           <property name="font">
+            <font>
+             <family>Times New Roman</family>
+            </font>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">border: 0</string>
+           </property>
+           <property name="text">
+            <string>Действующая скидка</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+--------------------
+карточка заказа
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>708</width>
+    <height>248</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QFrame" name="product_frame">
+     <property name="styleSheet">
+      <string notr="true">background-color:white; border: 2px solid black;</string>
+     </property>
+     <property name="frameShape">
+      <enum>QFrame::StyledPanel</enum>
+     </property>
+     <property name="frameShadow">
+      <enum>QFrame::Raised</enum>
+     </property>
+     <layout class="QHBoxLayout" name="horizontalLayout_2">
+      <item>
+       <widget class="QFrame" name="info_frame">
+        <property name="styleSheet">
+         <string notr="true">background-color:white;  border: 1px solid black;</string>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Raised</enum>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_4">
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_5">
+           <item>
+            <widget class="QLabel" name="articul_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border: 0</string>
+             </property>
+             <property name="text">
+              <string>Артикул заказа:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="status_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border:0</string>
+             </property>
+             <property name="text">
+              <string>Статус заказа:</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="address_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border:0</string>
+             </property>
+             <property name="text">
+              <string>Адрес пункта выдачи:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="order_date_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border: 0</string>
+             </property>
+             <property name="text">
+              <string>Дата заказа:</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="photo_frame">
+        <property name="minimumSize">
+         <size>
+          <width>200</width>
+          <height>200</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>200</width>
+          <height>1000</height>
+         </size>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">background-color:white;  border: 2px solid black;</string>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Raised</enum>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_3">
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_2">
+           <item>
+            <widget class="QLabel" name="delivery_date_label">
+             <property name="font">
+              <font>
+               <family>Times New Roman</family>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">border: 0</string>
+             </property>
+             <property name="text">
+              <string>Дата доставки:</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+---------------
+главное окно для товаров
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>800</width>
+    <height>754</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Главное окно</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">background-color: white;</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout_2">
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout">
+      <item>
+       <widget class="QPushButton" name="logout_button">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Выход</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="horizontalSpacer">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="user_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>ФИО пользователя</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_2">
+      <item>
+       <widget class="QLabel" name="search_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Поиск:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="search_edit">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_3">
+      <item>
+       <widget class="QLabel" name="filter_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Фильтрация по поставщику:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="filter_combobox">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="sort_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Сортировка по количеству:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QRadioButton" name="increase_radio">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>По возрастанию</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QRadioButton" name="decrease_radio">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>По убыванию</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QPushButton" name="add_product_button">
+      <property name="font">
+       <font>
+        <family>Times New Roman</family>
+       </font>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">background-color: #00FA9A;</string>
+      </property>
+      <property name="text">
+       <string>Добавить товар</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="orders_button">
+      <property name="font">
+       <font>
+        <family>Times New Roman</family>
+       </font>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">background-color: #00FA9A;</string>
+      </property>
+      <property name="text">
+       <string>Заказы</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QScrollArea" name="scrollArea">
+      <property name="widgetResizable">
+       <bool>true</bool>
+      </property>
+      <widget class="QWidget" name="scrollAreaWidgetContents">
+       <property name="geometry">
+        <rect>
+         <x>0</x>
+         <y>0</y>
+         <width>776</width>
+         <height>514</height>
+        </rect>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayout">
+        <item>
+         <spacer name="verticalSpacer">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>497</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>800</width>
+     <height>26</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+---------------
+главное окно для заказов
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>800</width>
+    <height>754</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Главное окно</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">background-color: white;</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout_2">
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout">
+      <item>
+       <widget class="QPushButton" name="logout_button">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Выход</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="horizontalSpacer">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="user_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>ФИО пользователя</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_2">
+      <item>
+       <widget class="QLabel" name="search_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Поиск:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="search_edit">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_3">
+      <item>
+       <widget class="QLabel" name="filter_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Фильтрация по статусу заказа:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="filter_combobox">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="sort_label">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Сортировка ID заказа:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QRadioButton" name="increase_radio">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>По возрастанию</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QRadioButton" name="decrease_radio">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>По убыванию</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QPushButton" name="add_order_button">
+      <property name="font">
+       <font>
+        <family>Times New Roman</family>
+       </font>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">background-color: #00FA9A;</string>
+      </property>
+      <property name="text">
+       <string>Добавить заказ</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="products_button">
+      <property name="font">
+       <font>
+        <family>Times New Roman</family>
+       </font>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">background-color: #00FA9A;</string>
+      </property>
+      <property name="text">
+       <string>Товары</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QScrollArea" name="scrollArea">
+      <property name="widgetResizable">
+       <bool>true</bool>
+      </property>
+      <widget class="QWidget" name="scrollAreaWidgetContents">
+       <property name="geometry">
+        <rect>
+         <x>0</x>
+         <y>0</y>
+         <width>776</width>
+         <height>514</height>
+        </rect>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayout">
+        <item>
+         <spacer name="verticalSpacer">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>497</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>800</width>
+     <height>26</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+---------------
+окно редактирования заказа
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>406</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout_2">
+    <item>
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_14">
+        <item>
+         <widget class="QLabel" name="num_order_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Номер заказа:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="id_edittext">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_7">
+        <item>
+         <widget class="QLabel" name="add_order_label">
+          <property name="text">
+           <string>Добавить в существующий заказ:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="add_order_box"/>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_3">
+        <item>
+         <widget class="QLabel" name="articul_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Артикул товара:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="type_oborudovanya_box">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_5">
+        <item>
+         <widget class="QLabel" name="amount_label">
+          <property name="text">
+           <string>Количество товара:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="amount_spinBox">
+          <property name="minimum">
+           <number>1</number>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_17">
+        <item>
+         <widget class="QLabel" name="address_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Адрес пункта выдачи:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="address_box"/>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout">
+        <item>
+         <widget class="QLabel" name="order_date_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Дата заказа:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QDateEdit" name="order_date_dateEdit">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="calendarPopup">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <item>
+         <widget class="QLabel" name="delivery_date_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Дата доставки:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QDateEdit" name="delivery_date_dateEdit">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="dateTime">
+           <datetime>
+            <hour>0</hour>
+            <minute>0</minute>
+            <second>0</second>
+            <year>2000</year>
+            <month>1</month>
+            <day>1</day>
+           </datetime>
+          </property>
+          <property name="calendarPopup">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_4">
+        <item>
+         <widget class="QLabel" name="user_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Заказчик:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="manufacturer_combo">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_6">
+        <item>
+         <widget class="QLabel" name="status_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Статус заявки:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="comboBox">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_15">
+        <item>
+         <widget class="QPushButton" name="delete_button">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Удалить заказ</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="cancel_button">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Отмена</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="save_button">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">background-color: #00FA9A;</string>
+          </property>
+          <property name="text">
+           <string>Сохранить</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>406</width>
+     <height>26</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+----------------
+окно редактирования товара
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>500</width>
+    <height>500</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>300</width>
+    <height>400</height>
+   </size>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>500</width>
+    <height>500</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout_2">
+    <item>
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_14">
+        <item>
+         <widget class="QLabel" name="num_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Номер товара:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="id_edittext">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QLabel" name="photo_label">
+        <property name="minimumSize">
+         <size>
+          <width>200</width>
+          <height>100</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>500</width>
+          <height>200</height>
+         </size>
+        </property>
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+         </font>
+        </property>
+        <property name="text">
+         <string>Нет фото</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignCenter</set>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout">
+        <item>
+         <widget class="QPushButton" name="add_photo_button">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">background-color: #00FA9A;</string>
+          </property>
+          <property name="text">
+           <string>Добавить фото</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="delete_photo_button">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="styleSheet">
+           <string notr="true"/>
+          </property>
+          <property name="text">
+           <string>Удалить фото</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_7">
+        <item>
+         <widget class="QLabel" name="articul_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Артикул товара:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="articul_input"/>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_8">
+        <item>
+         <widget class="QLabel" name="name_product_label">
+          <property name="text">
+           <string>Наименование товара:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="name_product_box"/>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_3">
+        <item>
+         <widget class="QLabel" name="type_oborudovanya_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Категория товара:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="type_oborudovanya_box">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_4">
+        <item>
+         <widget class="QLabel" name="manufacturer_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Производитель:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="manufacturer_combo">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_5">
+        <item>
+         <widget class="QLabel" name="provider_label">
+          <property name="text">
+           <string>Поставщик:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="provider_box"/>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <item>
+         <widget class="QLabel" name="address_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Пункт выдачи:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="address_box"/>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_9">
+        <item>
+         <widget class="QLabel" name="amount_label">
+          <property name="text">
+           <string>Количество на складе:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="amount_spinBox"/>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_6">
+        <item>
+         <widget class="QLabel" name="price_label">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Стоимость товара:</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QDoubleSpinBox" name="price_doubleSpinBox">
+          <property name="maximum">
+           <double>99999.990000000005239</double>
+          </property>
+          <property name="singleStep">
+           <double>10.000000000000000</double>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_15">
+        <item>
+         <widget class="QPushButton" name="delete_button">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Удалить товар</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="cancel_button">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="text">
+           <string>Отмена</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="save_button">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+           </font>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">background-color: #00FA9A;</string>
+          </property>
+          <property name="text">
+           <string>Сохранить</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+----------------
+чтобы сделать из них py-файлы надо (pyuic6 -x view.ui -o view.py)
+auth_window авторизация; card_order карточка заказа; card_product карточка товара;
+order_edit_window редактирование заказа; orders_list_window окно со всеми заказами;
+product_edit_window редактирование товара; product_list_window окно со всеми товарами. 
+----------------
+auth_win.py
+from PyQt6.QtWidgets import QMainWindow, QMessageBox
+from PyQt6.QtCore import pyqtSignal
+from py_from_ui.auth_window import Ui_MainWindow
+class AuthWindow(QMainWindow):
+    auth_success = pyqtSignal(dict)
+    def __init__(self, db, on_auth_success):
+        super().__init__()
+        self.db, self.on_auth_success = db, on_auth_success
+        self.ui = Ui_MainWindow()
+        self.ui.setupUi(self)
+        self.setFixedSize(426, 380)
+        self.ui.auth_button.clicked.connect(self.login)
+        self.ui.guest_button.clicked.connect(self.login_as_guest)
+    def login(self):
+        username = self.ui.login_input.text().strip()
+        password = self.ui.password_input.text().strip()
+        if not username or not password:
+            QMessageBox.warning(self, "Ошибка", "Введите логин и пароль")
+            return
+        user = self.db.authenticate_user(username, password)
+        if user:
+            self.hide()
+            self.on_auth_success(user)
+        else:
+            QMessageBox.critical(self, "Ошибка", "Неверный логин или пароль")
+            self.ui.password_input.clear()
+    def login_as_guest(self):
+        self.hide()
+        self.on_auth_success({
+            'login': 'guest', 'password_u': '', 'name_u': 'Гость',
+            'second_name': 'guest', 'patronymic': '', 'role_id': None, 'role_name': 'Гость'
+        })
+--------------
+database.py
+import pymysql
+from pymysql.cursors import DictCursor
+class Database:
+    def __init__(self):
+        self.host, self.user, self.password, self.database, self.charset = "localhost", "root", "dn260306", "db1", "utf8mb4"
+        self.connection = None
+    def connect(self):
+        try:
+            self.connection = pymysql.connect(host=self.host, user=self.user, password=self.password,
+                                              database=self.database, charset=self.charset, cursorclass=DictCursor)
+            print("Успешное подключение к БД")
+            return True
+        except Exception as e:
+            print(f"Ошибка подключения: {e}")
+            return False
+    def disconnect(self):
+        if self.connection:
+            self.connection.close()
+    def authenticate_user(self, login, password):
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute("SELECT u.*, r.role_name FROM users u JOIN roles r ON u.role_id = r.role_id WHERE u.login=%s AND u.password_u=%s", (login, password))
+                return cursor.fetchone()
+        except Exception as e:
+            print(f"Ошибка аутентификации: {e}")
+            return None
+    # Универсальный метод для SELECT
+    def _fetch_all(self, sql, params=None):
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(sql, params or ())
+                return cursor.fetchall()
+        except Exception as e:
+            print(f"Ошибка выполнения запроса: {e}")
+            return []
+    def get_providers(self):
+        return self._fetch_all("SELECT provider_id, provider_name FROM providers ORDER BY provider_name")
+    def get_filtered_products(self, search_text="", provider_id="all", sort_order="ASC"):
+        query = """
+            SELECT p.*, cat.category_name, prov.provider_name, man.manuf_name, np.name_product, u.unit_name
+            FROM products p
+            JOIN categories cat ON p.category_id = cat.category_id
+            JOIN providers prov ON p.provider_id = prov.provider_id
+            JOIN manufacturers man ON p.manuf_id = man.manuf_id
+            JOIN name_product np ON p.id_name_product = np.id_name_product
+            JOIN units u ON p.unit_id = u.unit_id
+            WHERE 1=1
+        """
+        params = []
+        if search_text:
+            query += " AND (np.name_product LIKE %s OR p.articul LIKE %s OR cat.category_name LIKE %s OR prov.provider_name LIKE %s OR man.manuf_name LIKE %s)"
+            params.extend([f"%{search_text}%"] * 5)
+        if provider_id != "all":
+            query += " AND p.provider_id = %s"
+            params.append(provider_id)
+        query += f" ORDER BY p.amount {'ASC' if sort_order.upper()=='ASC' else 'DESC'}"
+        return self._fetch_all(query, params)
+    def get_name_products(self):
+        return self._fetch_all("SELECT id_name_product, name_product FROM name_product ORDER BY name_product")
+    def get_categories(self):
+        return self._fetch_all("SELECT category_id, category_name FROM categories ORDER BY category_name")
+    def get_manufacturers(self):
+        return self._fetch_all("SELECT manuf_id, manuf_name FROM manufacturers ORDER BY manuf_name")
+    def get_providers(self):
+        return self._fetch_all("SELECT provider_id, provider_name FROM providers ORDER BY provider_name")
+    def add_product(self, data):
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute("""
+                    INSERT INTO products (articul, id_name_product, unit_id, price, provider_id, manuf_id, category_id, discount, amount, description_p, photo)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                """, (data['articul'], data['id_name_product'], data.get('unit_id',1), data['price'], data['provider_id'],
+                      data['manuf_id'], data['category_id'], data.get('discount',0), data['amount'], data.get('description_p',''), data.get('photo')))
+                self.connection.commit()
+                return True, "Товар добавлен"
+        except Exception as e:
+            return False, f"Ошибка: {e}"
+    def update_product(self, data):
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE products SET articul=%s, id_name_product=%s, unit_id=%s, price=%s, provider_id=%s, manuf_id=%s,
+                                    category_id=%s, discount=%s, amount=%s, description_p=%s, photo=%s
+                    WHERE product_id=%s
+                """, (data['articul'], data['id_name_product'], data.get('unit_id',1), data['price'], data['provider_id'],
+                      data['manuf_id'], data['category_id'], data.get('discount',0), data['amount'], data.get('description_p',''), data.get('photo'), data['product_id']))
+                self.connection.commit()
+                return True, "Товар обновлён"
+        except Exception as e:
+            return False, f"Ошибка: {e}"
+    def delete_product(self, product_id):
+        try:
+            with self.connection.cursor() as cursor:
+                if cursor.execute("SELECT COUNT(*) as cnt FROM order_items WHERE product_id=%s", (product_id,)) and cursor.fetchone()['cnt'] > 0:
+                    return False, "Товар в заказах, нельзя удалить"
+                cursor.execute("DELETE FROM products WHERE product_id=%s", (product_id,))
+                self.connection.commit()
+                return True, "Товар удалён"
+        except Exception as e:
+            return False, f"Ошибка: {e}"
+    def update_product_photo(self, product_id, photo_name):
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute("UPDATE products SET photo=%s WHERE product_id=%s", (photo_name, product_id))
+                self.connection.commit()
+                return True
+        except:
+            return False
+    # ---------- Заказы ----------
+    def get_order_statuses(self):
+        return self._fetch_all("SELECT status_id, status_name FROM order_status ORDER BY status_id")
+    def get_all_products_for_order(self):
+        return self._fetch_all("SELECT p.product_id, p.articul, np.name_product FROM products p JOIN name_product np ON p.id_name_product=np.id_name_product WHERE p.amount>0 ORDER BY np.name_product")
+    def get_all_addresses(self):
+        return self._fetch_all("SELECT address_id, index_ad, city, street, house_num FROM address_point ORDER BY city, street")
+    def get_clients(self):
+        return self._fetch_all("SELECT u.login, u.name_u, u.second_name, u.patronymic FROM users u JOIN roles r ON u.role_id=r.role_id WHERE r.role_name='Клиент' ORDER BY u.name_u")
+    def get_new_orders(self, client_login=None):
+        sql = "SELECT order_id, date_order, date_delivary, address_id, login, status_id FROM orders WHERE status_id=1"
+        params = []
+        if client_login:
+            sql += " AND login=%s"
+            params.append(client_login)
+        sql += " ORDER BY order_id DESC"
+        return self._fetch_all(sql, params)
+    def get_order_details(self, order_id):
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute("SELECT order_id, date_order, date_delivary, address_id, login, status_id FROM orders WHERE order_id=%s", (order_id,))
+                return cursor.fetchone()
+        except Exception as e:
+            print(f"Ошибка: {e}")
+            return None
+    def add_item_to_order(self, order_id, product_id, amount):
+        try:
+            with self.connection.cursor() as cursor:
+                # проверяем, есть ли уже такой товар
+                cursor.execute("SELECT item_id, amount FROM order_items WHERE order_id=%s AND product_id=%s", (order_id, product_id))
+                existing = cursor.fetchone()
+                if existing:
+                    new_amt = existing['amount'] + amount
+                    cursor.execute("UPDATE order_items SET amount=%s WHERE item_id=%s", (new_amt, existing['item_id']))
+                else:
+                    cursor.execute("INSERT INTO order_items (order_id, product_id, amount) VALUES (%s,%s,%s)", (order_id, product_id, amount))
+                cursor.execute("UPDATE products SET amount=amount-%s WHERE product_id=%s AND amount>=%s", (amount, product_id, amount))
+                if cursor.rowcount == 0:
+                    raise Exception("Недостаточно товара на складе")
+                self.connection.commit()
+                return True, f"Товар добавлен в заказ №{order_id}"
+        except Exception as e:
+            self.connection.rollback()
+            return False, f"Ошибка: {e}"
+    def create_order(self, client_login, address_id, status_id, delivery_date, product_id, amount):
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute("""
+                    INSERT INTO orders (date_order, date_delivary, address_id, login, code_u, status_id)
+                    VALUES (CURRENT_TIMESTAMP, %s, %s, %s, %s, %s)
+                """, (delivery_date, address_id, client_login, 0, status_id))
+                order_id = cursor.lastrowid
+                cursor.execute("INSERT INTO order_items (order_id, product_id, amount) VALUES (%s,%s,%s)", (order_id, product_id, amount))
+                cursor.execute("UPDATE products SET amount=amount-%s WHERE product_id=%s AND amount>=%s", (amount, product_id, amount))
+                if cursor.rowcount == 0:
+                    raise Exception("Недостаточно товара")
+                self.connection.commit()
+                return True, f"Заказ №{order_id} создан"
+        except Exception as e:
+            self.connection.rollback()
+            return False, f"Ошибка: {e}"
+    def get_order_items(self, order_id):
+        return self._fetch_all("SELECT oi.product_id, oi.amount, p.articul, np.name_product FROM order_items oi JOIN products p ON oi.product_id=p.product_id JOIN name_product np ON p.id_name_product=np.id_name_product WHERE oi.order_id=%s", (order_id,))
+    def delete_order(self, order_id):
+        try:
+            with self.connection.cursor() as cursor:
+                items = self._fetch_all("SELECT product_id, amount FROM order_items WHERE order_id=%s", (order_id,))
+                for item in items:
+                    cursor.execute("UPDATE products SET amount=amount+%s WHERE product_id=%s", (item['amount'], item['product_id']))
+                cursor.execute("DELETE FROM order_items WHERE order_id=%s", (order_id,))
+                cursor.execute("DELETE FROM orders WHERE order_id=%s", (order_id,))
+                self.connection.commit()
+                return True, "Заказ удалён"
+        except Exception as e:
+            self.connection.rollback()
+            return False, f"Ошибка: {e}"
+    def get_filtered_orders(self, search_text="", status_id="all", sort_order="DESC", user_login=None):
+        query = """
+            SELECT o.order_id, o.date_order, o.date_delivary, o.code_u, o.address_id, o.login, o.status_id,
+                   a.index_ad, a.city, a.street, a.house_num, s.status_name,
+                   u.name_u, u.second_name, u.patronymic
+            FROM orders o
+            JOIN address_point a ON o.address_id=a.address_id
+            JOIN order_status s ON o.status_id=s.status_id
+            JOIN users u ON o.login=u.login
+            WHERE 1=1
+        """
+        params = []
+        if user_login:
+            query += " AND o.login=%s"
+            params.append(user_login)
+        if status_id != "all":
+            query += " AND o.status_id=%s"
+            params.append(status_id)
+        if search_text:
+            query += " AND (CAST(o.order_id AS CHAR) LIKE %s OR a.city LIKE %s OR a.street LIKE %s OR CONCAT(u.name_u,' ',u.second_name,' ',COALESCE(u.patronymic,'')) LIKE %s)"
+            like = f"%{search_text}%"
+            params.extend([like, like, like, like])
+        query += f" ORDER BY o.order_id {'ASC' if sort_order.upper()=='ASC' else 'DESC'}"
+        return self._fetch_all(query, params)
+-----------------
+main.py
+import sys
+from PyQt6.QtWidgets import QApplication, QMessageBox
+from PyQt6.QtGui import QIcon
+from database import Database
+from auth_win import AuthWindow
+from main_window import MainWindow
+def main():
+    app = QApplication(sys.argv)
+    app.setWindowIcon(QIcon("./import/Icon.png"))
+    db = Database()
+    if not db.connect():
+        QMessageBox.critical(None, "Ошибка", "Не удалось подключиться к базе данных.")
+        return 1
+    auth_window = None
+    main_window = None
+    def on_auth_success(user):
+        nonlocal auth_window, main_window
+        role = user.get('role_name', 'Гость')
+        if auth_window:
+            auth_window.close()
+            auth_window = None
+        if role in ['Администратор', 'Сотрудник', 'Клиент', 'Гость']:
+            main_window = MainWindow(user, db)
+            main_window.logout_requested.connect(on_logout)
+            main_window.show()
+        else:
+            QMessageBox.warning(None, "Ошибка", f"Неизвестная роль: {role}")
+            auth_window = AuthWindow(db, on_auth_success)
+            auth_window.show()
+    def on_logout():
+        nonlocal auth_window, main_window
+        if main_window:
+            main_window.close()
+            main_window = None
+        auth_window = AuthWindow(db, on_auth_success)
+        auth_window.show()
+    auth_window = AuthWindow(db, on_auth_success)
+    auth_window.show()
+    result = app.exec()
+    db.disconnect()
+    return result
+if __name__ == "__main__":
+    sys.exit(main())
+-----------------
+main_window.py
+import sys
+from pathlib import Path
+from PyQt6.QtWidgets import QMainWindow, QMessageBox, QLabel, QVBoxLayout, QWidget
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer
+
+from py_from_ui.product_list_window import Ui_MainWindow as ProductListUi
+from py_from_ui.card_product import Ui_Form as ProductCardUi
+from product_card_win import ProductCardHandler
+from product_edit_win import ProductEditWindow
+from orders_window import OrdersWindow
+class MainWindow(QMainWindow):
+    logout_requested = pyqtSignal()
+    def __init__(self, user, db):
+        super().__init__()
+        self.user = user
+        self.db = db
+        self.current_search_text = ""
+        self.current_provider_id = "all"
+        self.current_sort_order = "ASC"
+        self.ui = ProductListUi()
+        self.ui.setupUi(self)
+        self.card_handler = ProductCardHandler(self)
+        self.search_timer = QTimer()
+        self.search_timer.setSingleShot(True)
+        self.search_timer.setInterval(500)
+        self.edit_window_open = False
+        self.edit_window = None
+        self.setup_ui()
+        self.load_initial_data()
+        self.setup_connections()
+    def setup_ui(self):
+        role = self.user.get('role_name', '')
+        # ФИО
+        if role == 'Гость':
+            self.ui.user_label.setText("Гость")
+        else:
+            fio = f"{self.user.get('name_u', '')} {self.user.get('second_name', '')} {self.user.get('patronymic', '')}".strip()
+            self.ui.user_label.setText(fio or self.user.get('login', 'Пользователь'))
+        # Скрытие элементов в зависимости от роли
+        hide_for_guest_client = ['search_edit', 'search_label', 'filter_label', 'filter_combobox',
+                                 'sort_label', 'increase_radio', 'decrease_radio', 'add_product_button']
+        if role in ['Гость', 'Клиент']:
+            for attr in hide_for_guest_client:
+                getattr(self.ui, attr, None).setVisible(False)
+            self.ui.orders_button.setVisible(role == 'Клиент')
+        elif role == 'Vtytl;th':
+            self.ui.add_product_button.setVisible(False)
+            self.ui.orders_button.setVisible(True)
+        elif role == 'Администратор':
+            self.ui.add_product_button.setVisible(True)
+            self.ui.orders_button.setVisible(True)
+        self.ui.increase_radio.setText("По возрастанию")
+        self.ui.decrease_radio.setText("По убыванию")
+        self.ui.sort_label.setText("Сортировка по количеству:")
+    def setup_connections(self):
+        self.ui.logout_button.clicked.connect(self.logout)
+        self.ui.add_product_button.clicked.connect(self.open_add_product_window)
+        self.ui.orders_button.clicked.connect(self.open_orders_window)
+        self.ui.search_edit.textChanged.connect(lambda t: setattr(self, 'current_search_text', t) or self.search_timer.start())
+        self.search_timer.timeout.connect(self.apply_filters)
+        self.ui.filter_combobox.currentIndexChanged.connect(lambda i: setattr(self, 'current_provider_id', self.ui.filter_combobox.currentData()) or self.apply_filters())
+        self.ui.increase_radio.toggled.connect(lambda: setattr(self, 'current_sort_order', 'ASC' if self.ui.increase_radio.isChecked() else 'DESC') or self.apply_filters())
+        self.ui.decrease_radio.toggled.connect(lambda: setattr(self, 'current_sort_order', 'ASC' if self.ui.increase_radio.isChecked() else 'DESC') or self.apply_filters())
+    def apply_filters(self):
+        self.load_products()
+    def load_initial_data(self):
+        try:
+            providers = self.db.get_providers()
+            self.ui.filter_combobox.clear()
+            self.ui.filter_combobox.addItem("Все поставщики", "all")
+            for p in providers:
+                self.ui.filter_combobox.addItem(p['provider_name'], p['provider_id'])
+            self.load_products()
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка", f"Не удалось загрузить данные: {str(e)}")
+    def load_products(self):
+        try:
+            self.products = self.db.get_filtered_products(
+                search_text=self.current_search_text,
+                provider_id=self.current_provider_id,
+                sort_order=self.current_sort_order
+            )
+            scroll_widget = self.ui.scrollAreaWidgetContents or QWidget()
+            if not self.ui.scrollArea.widget():
+                self.ui.scrollArea.setWidget(scroll_widget)
+            layout = scroll_widget.layout() or QVBoxLayout(scroll_widget)
+            layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+            self.clear_layout(layout)
+            if not self.products:
+                layout.addWidget(QLabel("Товары не найдены", alignment=Qt.AlignCenter))
+                return
+            for product in self.products:
+                card_widget = QWidget()
+                card_ui = ProductCardUi()
+                card_ui.setupUi(card_widget)
+                self.card_handler.fill_card_data(card_ui, product)
+                if self.user.get('role_name') == 'Администратор':
+                    self.card_handler.make_card_clickable(card_widget, product)
+                layout.addWidget(card_widget)
+            layout.addStretch()
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка", f"Не удалось загрузить товары: {str(e)}")
+    def clear_layout(self, layout):
+        while layout.count():
+            item = layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+            elif item.layout():
+                self.clear_layout(item.layout())
+    def open_add_product_window(self):
+        if self.edit_window_open:
+            QMessageBox.warning(self, "Внимание", "Окно редактирования уже открыто")
+            return
+        self.edit_window = ProductEditWindow(db=self.db, is_new=True, product=None)
+        self.edit_window.product_saved.connect(self.load_products)
+        self.edit_window.window_closed.connect(lambda: setattr(self, 'edit_window_open', False))
+        self.edit_window_open = True
+        self.edit_window.show()
+    def open_edit_product_window(self, product):
+        if self.edit_window_open:
+            QMessageBox.warning(self, "Внимание", "Окно редактирования уже открыто")
+            return
+        self.edit_window = ProductEditWindow(db=self.db, is_new=False, product=product)
+        self.edit_window.product_saved.connect(self.load_products)
+        self.edit_window.window_closed.connect(lambda: setattr(self, 'edit_window_open', False))
+        self.edit_window_open = True
+        self.edit_window.show()
+    def open_orders_window(self):
+        try:
+            self.orders_window = OrdersWindow(self.user, self.db)
+            self.orders_window.back_to_products_requested.connect(self.show)
+            self.orders_window.logout_requested.connect(self.logout)
+            self.orders_window.show()
+            self.hide()
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка", f"Не удалось открыть окно заказов: {str(e)}")
+    def logout(self):
+        self.logout_requested.emit()
+        self.close()
+----------------
+order_card_win.py
+from PyQt6.QtCore import Qt
+class OrderCardHandler:
+    def __init__(self, main_window):
+        self.main_window = main_window
+    def make_card_clickable(self, card_widget, order):
+        """Делает карточку заказа кликабельной"""
+        card_widget.setCursor(Qt.CursorShape.PointingHandCursor)
+        card_widget.mousePressEvent = lambda event, o=order: self.on_card_clicked(event, o)
+    def on_card_clicked(self, event, order):
+        """Обработчик клика – открытие окна редактирования заказа"""
+        self.main_window.open_edit_order_window(order)
+    def fill_card_data(self, card_ui, order):
+        """Заполнение карточки заказа данными"""
+        try:
+            card_ui.articul_label.setText(f"Номер заказа: {order.get('order_id', '')}")
+            card_ui.status_label.setText(f"Статус: {order.get('status_name', 'Не указан')}")
+            # Формируем полный адрес
+            address_parts = []
+            if order.get('index_ad'):
+                address_parts.append(order['index_ad'])
+            if order.get('city'):
+                address_parts.append(order['city'])
+            if order.get('street'):
+                address_parts.append(order['street'])
+            if order.get('house_num'):
+                address_parts.append(order['house_num'])
+            full_address = ", ".join(address_parts) if address_parts else "Не указан"
+            card_ui.address_label.setText(f"Адрес пункта выдачи: {full_address}")
+            # Даты
+            order_date = order.get('date_order')
+            if order_date:
+                if hasattr(order_date, 'strftime'):
+                    order_date = order_date.strftime('%d.%m.%Y')
+                card_ui.order_date_label.setText(f"Дата заказа: {order_date}")
+            else:
+                card_ui.order_date_label.setText("Дата заказа: не указана")
+            delivery_date = order.get('date_delivary')
+            if delivery_date:
+                if hasattr(delivery_date, 'strftime'):
+                    delivery_date = delivery_date.strftime('%d.%m.%Y')
+                card_ui.delivery_date_label.setText(f"Дата доставки: {delivery_date}")
+            else:
+                card_ui.delivery_date_label.setText("Дата доставки: не назначена")
+        except Exception as e:
+            print(f"Ошибка заполнения карточки заказа: {e}")
+----------
+order_edit_win.py
+from PyQt6.QtWidgets import QMainWindow, QMessageBox
+from PyQt6.QtCore import pyqtSignal, QDate
+from py_from_ui.order_edit_window import Ui_MainWindow as OrderEditUi
+class OrderEditWindow(QMainWindow):
+    order_saved = pyqtSignal()
+    window_closed = pyqtSignal()
+    def __init__(self, db, is_new=True, order=None, user=None):
+        super().__init__()
+        self.db, self.is_new, self.order, self.current_user = db, is_new, order, user
+        self.ui = OrderEditUi()
+        self.ui.setupUi(self)
+        self.load_reference_data()
+        self.load_existing_orders()
+        self.setup_role_based_ui()
+        if self.order and not self.is_new:  # редактирование
+            self.load_order_for_edit(self.order)
+            self.ui.add_order_box.setEnabled(False)
+            self.ui.delete_button.setVisible(True)
+            self.ui.delete_button.clicked.connect(self.delete_order)
+            self.setWindowTitle(f"Редактирование заказа №{self.order.get('order_id', '')}")
+            for w in ['address_box', 'manufacturer_combo', 'type_oborudovanya_box', 'amount_spinBox']:
+                getattr(self.ui, w).setEnabled(False)
+            self.ui.delivery_date_dateEdit.setEnabled(True)
+            self.ui.comboBox.setEnabled(True)
+        else:
+            self.ui.delete_button.setVisible(False)
+            self.setWindowTitle("Создание заказа / Добавление в заказ")
+            self.set_default_values()
+            self.ui.add_order_box.currentIndexChanged.connect(self.on_existing_order_selected)
+        self.ui.save_button.clicked.connect(self.save_order)
+        self.ui.cancel_button.clicked.connect(self.close)
+        self.ui.amount_spinBox.setMinimum(1)
+    # ---------- Загрузка справочников ----------
+    def load_reference_data(self):
+        try:
+            prod = self.db.get_all_products_for_order()
+            self.ui.type_oborudovanya_box.clear()
+            for p in prod:
+                self.ui.type_oborudovanya_box.addItem(f"{p['articul']} - {p['name_product']}", p['product_id'])
+            addr = self.db.get_all_addresses()
+            self.ui.address_box.clear()
+            for a in addr:
+                self.ui.address_box.addItem(f"{a['city']}, {a['street']}, {a['house_num']}", a['address_id'])
+            clients = self.db.get_clients()
+            self.ui.manufacturer_combo.clear()
+            for c in clients:
+                self.ui.manufacturer_combo.addItem(f"{c['name_u']} {c['second_name']} ({c['login']})", c['login'])
+            statuses = self.db.get_order_statuses()
+            self.ui.comboBox.clear()
+            for s in statuses:
+                self.ui.comboBox.addItem(s['status_name'], s['status_id'])
+        except Exception as e:
+            print(f"Ошибка загрузки справочников: {e}")
+    # ---------- Существующие заказы (статус "Новый") ----------
+    def load_existing_orders(self):
+        client_login = self.current_user['login'] if self.current_user and self.current_user.get('role_name') == 'Клиент' else None
+        orders = self.db.get_new_orders(client_login)
+        self.ui.add_order_box.clear()
+        self.ui.add_order_box.addItem("-- Создать новый заказ --", None)
+        for o in orders:
+            self.ui.add_order_box.addItem(f"Заказ №{o['order_id']} от {o['date_order'].strftime('%d.%m.%Y')}", o['order_id'])
+    def on_existing_order_selected(self, index):
+        order_id = self.ui.add_order_box.currentData()
+        if order_id:
+            od = self.db.get_order_details(order_id)
+            if od:
+                self.ui.id_edittext.setText(str(od['order_id']))
+                self._set_combo_by_data(self.ui.address_box, od['address_id'])
+                if od['date_delivary']:
+                    self.ui.delivery_date_dateEdit.setDate(QDate(od['date_delivary'].year, od['date_delivary'].month, od['date_delivary'].day))
+                self._set_combo_by_data(self.ui.manufacturer_combo, od['login'])
+                self._set_combo_by_data(self.ui.comboBox, od['status_id'])
+                self.ui.type_oborudovanya_box.setEnabled(True)
+                self.ui.amount_spinBox.setEnabled(True)
+        else:
+            self.ui.id_edittext.setText("(будет сгенерирован)")
+            self.ui.address_box.setEnabled(True)
+            self.ui.address_box.setCurrentIndex(-1)
+            self.ui.delivery_date_dateEdit.setEnabled(True)
+            self.ui.delivery_date_dateEdit.setDate(QDate.currentDate().addDays(1))
+            self.ui.manufacturer_combo.setEnabled(True)
+            self.ui.manufacturer_combo.setCurrentIndex(-1)
+            self.ui.comboBox.setEnabled(True)
+            self.ui.comboBox.setCurrentIndex(self._find_index_by_text(self.ui.comboBox, "Новый"))
+            self.ui.type_oborudovanya_box.setEnabled(True)
+            self.ui.amount_spinBox.setEnabled(True)
+    def _set_combo_by_data(self, combo, data):
+        idx = combo.findData(data)
+        if idx >= 0:
+            combo.setCurrentIndex(idx)
+    def _find_index_by_text(self, combo, text):
+        for i in range(combo.count()):
+            if combo.itemText(i) == text:
+                return i
+        return -1
+    # ---------- Загрузка данных редактируемого заказа ----------
+    def load_order_for_edit(self, order):
+        self.ui.id_edittext.setText(str(order['order_id']))
+        items = self.db.get_order_items(order['order_id'])
+        if items:
+            item = items[0]
+            self._set_combo_by_data(self.ui.type_oborudovanya_box, item['product_id'])
+            self.ui.amount_spinBox.setValue(item['amount'])
+        self._set_combo_by_data(self.ui.address_box, order['address_id'])
+        if order.get('date_delivary'):
+            d = order['date_delivary']
+            self.ui.delivery_date_dateEdit.setDate(QDate(d.year, d.month, d.day))
+        self._set_combo_by_data(self.ui.manufacturer_combo, order['login'])
+        self._set_combo_by_data(self.ui.comboBox, order['status_id'])
+    def set_default_values(self):
+        self.ui.id_edittext.setText("(будет сгенерирован)")
+        self.ui.type_oborudovanya_box.setCurrentIndex(-1)
+        self.ui.amount_spinBox.setValue(1)
+        self.ui.address_box.setCurrentIndex(-1)
+        self.ui.delivery_date_dateEdit.setDate(QDate.currentDate().addDays(1))
+        if self.current_user and self.current_user.get('role_name') == 'Клиент':
+            self._set_combo_by_data(self.ui.manufacturer_combo, self.current_user['login'])
+        else:
+            self.ui.manufacturer_combo.setCurrentIndex(-1)
+        self.ui.comboBox.setCurrentIndex(self._find_index_by_text(self.ui.comboBox, "Новый"))
+    def setup_role_based_ui(self):
+        if self.current_user and self.current_user.get('role_name') == 'Клиент':
+            self.ui.manufacturer_combo.setEnabled(False)
+            self.ui.comboBox.setEnabled(False)
+    # ---------- Валидация ----------
+    def validate(self):
+        if self.ui.type_oborudovanya_box.currentData() is None:
+            QMessageBox.warning(self, "Ошибка", "Выберите товар")
+            return False
+        if self.ui.address_box.currentData() is None and self.ui.add_order_box.currentData() is None:
+            QMessageBox.warning(self, "Ошибка", "Выберите адрес")
+            return False
+        if self.ui.manufacturer_combo.currentData() is None and self.ui.add_order_box.currentData() is None:
+            QMessageBox.warning(self, "Ошибка", "Выберите заказчика")
+            return False
+        if self.ui.delivery_date_dateEdit.date() < QDate.currentDate():
+            QMessageBox.warning(self, "Ошибка", "Дата доставки не может быть раньше сегодня")
+            return False
+        return True
+    def save_order(self):
+        if not self.validate():
+            return
+        prod_id = self.ui.type_oborudovanya_box.currentData()
+        amount = self.ui.amount_spinBox.value()
+        existing = self.ui.add_order_box.currentData()
+        if existing:
+            ok, msg = self.db.add_item_to_order(existing, prod_id, amount)
+        else:
+            ok, msg = self.db.create_order(
+                client_login=self.ui.manufacturer_combo.currentData(),
+                address_id=self.ui.address_box.currentData(),
+                status_id=self.ui.comboBox.currentData(),
+                delivery_date=self.ui.delivery_date_dateEdit.date().toString("yyyy-MM-dd"),
+                product_id=prod_id,
+                amount=amount
+            )
+        (QMessageBox.information if ok else QMessageBox.critical)(self, "Успех" if ok else "Ошибка", msg)
+        if ok:
+            self.order_saved.emit()
+            self.close()
+    def delete_order(self):
+        if not self.order:
+            return
+        if QMessageBox.question(self, "Удаление", f"Удалить заказ №{self.order['order_id']}?") == QMessageBox.StandardButton.Yes:
+            ok, msg = self.db.delete_order(self.order['order_id'])
+            (QMessageBox.information if ok else QMessageBox.critical)(self, "Успех" if ok else "Ошибка", msg)
+            if ok:
+                self.order_saved.emit()
+                self.close()
+    def closeEvent(self, event):
+        self.window_closed.emit()
+        event.accept()
+-----------
+orders_window.py
+from PyQt6.QtWidgets import QMainWindow, QMessageBox, QLabel, QVBoxLayout, QWidget
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer
+from py_from_ui.orders_list_window import Ui_MainWindow as OrdersListUi
+from py_from_ui.card_order import Ui_Form as OrderCardUi
+from order_card_win import OrderCardHandler
+from order_edit_win import OrderEditWindow
+class OrdersWindow(QMainWindow):
+    logout_requested = pyqtSignal()
+    back_to_products_requested = pyqtSignal()
+    def __init__(self, user, db):
+        super().__init__()
+        self.user, self.db = user, db
+        self.orders = []
+        self.current_search_text = ""
+        self.current_status_id = "all"
+        self.current_sort_order = "DESC"
+        self.ui = OrdersListUi()
+        self.ui.setupUi(self)
+        self.card_handler = OrderCardHandler(self)
+        self.search_timer = QTimer()
+        self.search_timer.setSingleShot(True)
+        self.search_timer.setInterval(500)
+        self.edit_window_open = False
+        self.edit_window = None
+        self.setup_ui()
+        self.load_initial_data()
+        self.setup_connections()
+    def setup_ui(self):
+        role = self.user.get('role_name', '')
+        self.ui.user_label.setText("Гость" if role == 'Гость' else (f"{self.user.get('name_u', '')} {self.user.get('second_name', '')} {self.user.get('patronymic', '')}".strip() or self.user.get('login', 'Пользователь')))
+        for widget in ['search_edit', 'search_label', 'filter_label', 'filter_combobox', 'sort_label', 'increase_radio', 'decrease_radio', 'add_order_button']:
+            getattr(self.ui, widget).setVisible(role not in ['Гость', 'Клиент'] if widget == 'add_order_button' else role not in ['Гость', 'Клиент'])
+        self.ui.add_order_button.setVisible(role in ['Сотрудник', 'Администратор'])
+        self.ui.products_button.setVisible(True)
+        self.ui.increase_radio.setText("По возрастанию")
+        self.ui.decrease_radio.setText("По убыванию")
+        self.ui.sort_label.setText("Сортировка по номеру заказа:")
+    def setup_connections(self):
+        self.ui.logout_button.clicked.connect(self.logout)
+        self.ui.products_button.clicked.connect(lambda: self.back_to_products_requested.emit() or self.close())
+        self.ui.search_edit.textChanged.connect(lambda t: setattr(self, 'current_search_text', t) or self.search_timer.start())
+        self.search_timer.timeout.connect(self.apply_filters)
+        self.ui.filter_combobox.currentIndexChanged.connect(lambda i: setattr(self, 'current_status_id', self.ui.filter_combobox.currentData()) or self.apply_filters())
+        self.ui.increase_radio.toggled.connect(self.on_sort_changed)
+        self.ui.decrease_radio.toggled.connect(self.on_sort_changed)
+        self.ui.add_order_button.clicked.connect(self.open_add_order_window)
+    def on_sort_changed(self):
+        self.current_sort_order = "ASC" if self.ui.increase_radio.isChecked() else "DESC"
+        self.apply_filters()
+    def apply_filters(self):
+        self.load_orders()
+    def load_initial_data(self):
+        try:
+            statuses = self.db.get_order_statuses()
+            self.ui.filter_combobox.clear()
+            self.ui.filter_combobox.addItem("Все статусы", "all")
+            for s in statuses:
+                self.ui.filter_combobox.addItem(s['status_name'], s['status_id'])
+            self.load_orders()
+        except Exception as e:
+            print(f"Ошибка загрузки статусов: {e}")
+    def load_orders(self):
+        try:
+            role = self.user.get('role_name', '')
+            self.orders = self.db.get_filtered_orders(
+                search_text=self.current_search_text,
+                status_id=self.current_status_id,
+                sort_order=self.current_sort_order,
+                user_login=self.user.get('login') if role == 'Клиент' else None
+            )
+            scroll_widget = self.ui.scrollAreaWidgetContents or QWidget()
+            if not self.ui.scrollArea.widget():
+                self.ui.scrollArea.setWidget(scroll_widget)
+            layout = scroll_widget.layout() or QVBoxLayout(scroll_widget)
+            layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+            self.clear_layout(layout)
+            if not self.orders:
+                layout.addWidget(QLabel("Заказы не найдены", alignment=Qt.AlignCenter))
+                return
+            for order in self.orders:
+                card_widget = QWidget()
+                card_ui = OrderCardUi()
+                card_ui.setupUi(card_widget)
+                self.card_handler.fill_card_data(card_ui, order)
+                if role in ['Сотрудник', 'Администратор']:
+                    self.card_handler.make_card_clickable(card_widget, order)
+                layout.addWidget(card_widget)
+            layout.addStretch()
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка", f"Не удалось загрузить заказы: {str(e)}")
+    def clear_layout(self, layout):
+        while layout.count():
+            item = layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+            elif item.layout():
+                self.clear_layout(item.layout())
+    def open_add_order_window(self):
+        if self.edit_window_open:
+            QMessageBox.warning(self, "Внимание", "Окно редактирования уже открыто")
+            return
+        self.edit_window = OrderEditWindow(db=self.db, is_new=True, order=None, user=self.user)
+        self.edit_window.order_saved.connect(self.load_orders)
+        self.edit_window.window_closed.connect(lambda: setattr(self, 'edit_window_open', False))
+        self.edit_window_open = True
+        self.edit_window.show()
+    def open_edit_order_window(self, order):
+        if self.edit_window_open:
+            QMessageBox.warning(self, "Внимание", "Окно редактирования уже открыто")
+            return
+        self.edit_window = OrderEditWindow(db=self.db, is_new=False, order=order, user=self.user)
+        self.edit_window.order_saved.connect(self.load_orders)
+        self.edit_window.window_closed.connect(lambda: setattr(self, 'edit_window_open', False))
+        self.edit_window_open = True
+        self.edit_window.show()
+    def logout(self):
+        self.logout_requested.emit()
+        self.close()
+---------
+product_card_win.py
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QPixmap
+from pathlib import Path
+class ProductCardHandler:
+    def __init__(self, main_window):
+        self.main_window = main_window
+    def make_card_clickable(self, card_widget, product):
+        card_widget.setCursor(Qt.CursorShape.PointingHandCursor)
+        card_widget.mousePressEvent = lambda event, p=product: self.on_card_clicked(event, p)
+    def on_card_clicked(self, event, product):
+        if self.main_window.user.get('role_name') == 'Администратор':
+            self.main_window.open_edit_product_window(product)
+    def fill_card_data(self, card_ui, product):
+        try:
+            self.load_photo(card_ui.photo_label, product.get('photo'))
+            card_ui.category_label.setText(product.get('category_name', 'Без категории'))
+            card_ui.name_label.setText(product.get('name_product', 'Без названия'))
+            card_ui.description_label.setText(product.get('description_p', 'Нет описания'))
+            card_ui.manufacturer_label.setText(f"Производитель: {product.get('manuf_name', 'Не указан')}")
+            card_ui.provider_label.setText(f"Поставщик: {product.get('provider_name', 'Не указан')}")
+            card_ui.label_2.setText(f"Единица измерения: {product.get('unit_name', 'Не указан')}")
+            price = float(product.get('price', 0))
+            discount = float(product.get('discount', 0))
+            final_price = price * (1 - discount/100)
+            if discount > 0:
+                card_ui.price_label.setText(f'Цена: <span style="text-decoration: line-through; color: red;">{price:.2f} руб.</span> <span style="color: black; font-weight: bold;">{final_price:.2f} руб.</span>')
+                card_ui.discount_label.setText(f"Скидка {discount:.0f}%")
+                card_ui.discount_label.setStyleSheet("border: 0; color: red; font-weight: bold;")
+            else:
+                card_ui.price_label.setText(f"Цена: {price:.2f} руб.")
+                card_ui.discount_label.setText("Скидка отсутствует")
+                card_ui.discount_label.setStyleSheet("border: 0; color: black;")
+            amount = int(product.get('amount', 0))
+            if amount == 0:
+                card_ui.colvo_label.setText("Нет в наличии")
+                bg_color = "#ADD8E6"
+            else:
+                card_ui.colvo_label.setText(f"В наличии: {amount} шт.")
+                bg_color = "#2E8B57" if discount > 15 else "white"
+            card_ui.product_frame.setStyleSheet(f"background-color: {bg_color}; border: 2px solid black;")
+        except Exception as e:
+            print(f"Ошибка заполнения карточки: {e}")
+    def load_photo(self, label, photo_path):
+        if not label:
+            return
+        photo_path = photo_path or "picture.png"
+        try:
+            filename = Path(photo_path).name
+            # поиск в: исходный путь, ./import, ../import
+            for base in [Path(photo_path), Path(__file__).parent / "import" / filename, Path("import") / filename]:
+                if base.exists() and base.is_file():
+                    pix = QPixmap(str(base))
+                    if not pix.isNull():
+                        label.setPixmap(pix.scaled(150, 150, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+                        return
+            # заглушка
+            for default in [Path(__file__).parent / "import" / "picture.png", Path("import") / "picture.png"]:
+                if default.exists():
+                    pix = QPixmap(str(default))
+                    if not pix.isNull():
+                        label.setPixmap(pix.scaled(150, 150, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+                        return
+            label.setText("Нет фото")
+        except Exception as e:
+            label.setText("Ошибка фото")
+----------------
+product_edit_win.py
+from pathlib import Path
+from datetime import datetime
+from PyQt6.QtWidgets import QMainWindow, QMessageBox, QFileDialog
+from PyQt6.QtCore import pyqtSignal, Qt
+from PyQt6.QtGui import QPixmap
+from PIL import Image
+from py_from_ui.product_edit_window import Ui_MainWindow as ProductEditUi
+class ProductEditWindow(QMainWindow):
+    product_saved = pyqtSignal()
+    window_closed = pyqtSignal()
+    def __init__(self, db, is_new=True, product=None):
+        super().__init__()
+        self.db, self.is_new, self.product = db, is_new, product
+        self.new_photo_path = self.original_photo = None
+        self.ui = ProductEditUi()
+        self.ui.setupUi(self)
+        # Настройка UI
+        if is_new:
+            self.setWindowTitle("Добавление товара")
+            self.ui.delete_button.setVisible(False)
+            self.ui.delete_photo_button.setText("Очистить фото")
+            self.ui.delete_photo_button.clicked.connect(self.clear_photo)
+            self.ui.id_edittext.setVisible(False)
+            self.ui.num_label.setVisible(False)
+        else:
+            self.setWindowTitle("Редактирование товара")
+            self.ui.delete_button.setVisible(True)
+            self.ui.delete_button.clicked.connect(self.delete_product)
+            self.ui.delete_photo_button.clicked.connect(self.delete_photo)
+            self.ui.id_edittext.setReadOnly(True)
+            if product and 'product_id' in product:
+                self.ui.id_edittext.setText(str(product['product_id']))
+        # Загрузка справочников
+        for combo, method in [('name_product_box', 'get_name_products'),
+                              ('type_oborudovanya_box', 'get_categories'),
+                              ('manufacturer_combo', 'get_manufacturers'),
+                              ('provider_box', 'get_providers')]:
+            getattr(self.ui, combo).clear()
+            for item in getattr(self.db, method)():
+                getattr(self.ui, combo).addItem(item[list(item.keys())[1]], item[list(item.keys())[0]])
+        self.ui.address_label.setVisible(False)
+        self.ui.address_box.setVisible(False)
+        # Заполнение данными при редактировании
+        if not is_new and product:
+            self.ui.articul_input.setText(product.get('articul', ''))
+            for combo, key in [('name_product_box', 'id_name_product'),
+                               ('type_oborudovanya_box', 'category_id'),
+                               ('manufacturer_combo', 'manuf_id'),
+                               ('provider_box', 'provider_id')]:
+                idx = getattr(self.ui, combo).findData(product.get(key))
+                if idx >= 0:
+                    getattr(self.ui, combo).setCurrentIndex(idx)
+            self.ui.amount_spinBox.setValue(product.get('amount', 0))
+            self.ui.price_doubleSpinBox.setValue(float(product.get('price', 0)))
+
+        self.ui.add_photo_button.clicked.connect(self.load_photo)
+        self.ui.save_button.clicked.connect(self.save_product)
+        self.ui.cancel_button.clicked.connect(self.close)
+        self.set_placeholder_image()
+        if not is_new and product and product.get('photo'):
+            self.load_existing_photo(product['photo'])
+
+        self.ui.price_doubleSpinBox.setMinimum(0.01)
+        self.ui.amount_spinBox.setMinimum(0)
+
+    # ----- Фото -----
+    def load_existing_photo(self, photo_filename):
+        for path in (Path("import") / photo_filename, Path(__file__).parent / "import" / photo_filename):
+            if path.exists():
+                self.display_image(path)
+                self.original_photo = photo_filename
+                return
+        self.set_placeholder_image()
+
+    def load_photo(self):
+        file_path, _ = QFileDialog.getOpenFileName(self, "Выберите изображение", "", "Изображения (*.png *.jpg *.jpeg *.bmp *.gif)")
+        if not file_path:
+            return
+        try:
+            with Image.open(file_path) as img:
+                if img.width > 300 or img.height > 200:
+                    if QMessageBox.question(self, "Изменение размера", f"Размер {img.width}x{img.height} > 300x200. Изменить?") == QMessageBox.StandardButton.Yes:
+                        img.thumbnail((300, 200), Image.Resampling.LANCZOS)
+                        temp_dir = Path("temp_photos")
+                        temp_dir.mkdir(exist_ok=True)
+                        temp_path = temp_dir / f"temp_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
+                        img.save(temp_path)
+                        self.new_photo_path = str(temp_path)
+                    else:
+                        self.new_photo_path = file_path
+                else:
+                    self.new_photo_path = file_path
+            if self.new_photo_path:
+                self.display_image(Path(self.new_photo_path))
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка", f"Не удалось загрузить изображение: {e}")
+
+    def display_image(self, path):
+        pix = QPixmap(str(path))
+        if not pix.isNull():
+            self.ui.photo_label.setPixmap(pix.scaled(300, 200, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+            self.ui.photo_label.setText("")
+
+    def set_placeholder_image(self):
+        for placeholder in (Path("import/picture.png"), Path(__file__).parent / "import" / "picture.png"):
+            if placeholder.exists():
+                self.display_image(placeholder)
+                return
+        self.ui.photo_label.setText("Нет фото")
+
+    def save_photo_file(self):
+        if not self.new_photo_path:
+            return None
+        target_dir = Path("import")
+        target_dir.mkdir(exist_ok=True)
+        source = Path(self.new_photo_path)
+        new_name = f"product_{datetime.now().strftime('%Y%m%d_%H%M%S')}{source.suffix or '.jpg'}"
+        target_path = target_dir / new_name
+        with open(source, 'rb') as src, open(target_path, 'wb') as dst:
+            dst.write(src.read())
+        if "temp_" in source.name:
+            source.unlink()
+        return new_name
+
+    def delete_old_photo(self, old_filename):
+        if old_filename:
+            (Path("import") / old_filename).unlink(missing_ok=True)
+
+    def clear_photo(self):
+        if self.new_photo_path and "temp_" in self.new_photo_path:
+            Path(self.new_photo_path).unlink(missing_ok=True)
+        self.new_photo_path = None
+        self.set_placeholder_image()
+
+    def delete_photo(self):
+        if not self.product or not self.product.get('photo'):
+            QMessageBox.information(self, "Информация", "Фото отсутствует")
+            return
+        if QMessageBox.question(self, "Удаление фото", "Удалить фото?") == QMessageBox.StandardButton.Yes:
+            self.delete_old_photo(self.product['photo'])
+            if self.db.update_product_photo(self.product['product_id'], None):
+                self.product['photo'] = self.original_photo = self.new_photo_path = None
+                self.set_placeholder_image()
+                QMessageBox.information(self, "Успех", "Фото удалено")
+            else:
+                QMessageBox.critical(self, "Ошибка", "Не удалось обновить БД")
+
+    # ----- Валидация -----
+    def validate_fields(self):
+        if not self.ui.articul_input.text().strip():
+            QMessageBox.warning(self, "Ошибка", "Введите артикул")
+            return False
+        for combo in [self.ui.name_product_box, self.ui.type_oborudovanya_box, self.ui.manufacturer_combo, self.ui.provider_box]:
+            if combo.currentData() is None:
+                QMessageBox.warning(self, "Ошибка", "Заполните все поля")
+                return False
+        if self.ui.price_doubleSpinBox.value() <= 0:
+            QMessageBox.warning(self, "Ошибка", "Цена должна быть >0")
+            return False
+        return True
+
+    # ----- Сохранение -----
+    def save_product(self):
+        if not self.validate_fields():
+            return
+        data = {
+            'articul': self.ui.articul_input.text().strip(),
+            'id_name_product': self.ui.name_product_box.currentData(),
+            'unit_id': 1,
+            'price': self.ui.price_doubleSpinBox.value(),
+            'provider_id': self.ui.provider_box.currentData(),
+            'manuf_id': self.ui.manufacturer_combo.currentData(),
+            'category_id': self.ui.type_oborudovanya_box.currentData(),
+            'discount': 0.0,
+            'amount': self.ui.amount_spinBox.value(),
+            'description_p': '',
+        }
+        photo_name = None
+        if self.new_photo_path:
+            photo_name = self.save_photo_file()
+            if photo_name:
+                data['photo'] = photo_name
+                if not self.is_new and self.original_photo and self.original_photo != photo_name:
+                    self.delete_old_photo(self.original_photo)
+            else:
+                QMessageBox.critical(self, "Ошибка", "Не удалось сохранить фото")
+                return
+        else:
+            data['photo'] = self.original_photo if not self.is_new else None
+
+        try:
+            if self.is_new:
+                ok, msg = self.db.add_product(data)
+            else:
+                data['product_id'] = self.product['product_id']
+                ok, msg = self.db.update_product(data)
+            (QMessageBox.information if ok else QMessageBox.critical)(self, "Успех" if ok else "Ошибка", msg)
+            if ok:
+                self.product_saved.emit()
+                self.close()
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка", f"Ошибка сохранения: {e}")
+
+    def delete_product(self):
+        if not self.product:
+            return
+        if QMessageBox.question(self, "Удаление товара", f"Удалить товар {self.product.get('articul')}?") == QMessageBox.StandardButton.Yes:
+            ok, msg = self.db.delete_product(self.product['product_id'])
+            if ok:
+                if self.product.get('photo'):
+                    self.delete_old_photo(self.product['photo'])
+                QMessageBox.information(self, "Успех", msg)
+                self.product_saved.emit()
+                self.close()
+            else:
+                QMessageBox.critical(self, "Ошибка", msg)
+
+    def closeEvent(self, event):
+        if self.new_photo_path and "temp_" in self.new_photo_path:
+            Path(self.new_photo_path).unlink(missing_ok=True)
+        self.window_closed.emit()
+        event.accept()
+---------------
+# readme
+## ОПИСАНИЕ ПРОГРАММЫ
+Это программа для компании, которая занимается продажей обуви. Реализованы модули для авторизации, окна администратора, менеджера, авторизированного клиента и неавторизированного клиента.
+В программе доступны следующие роли:
+- Администратор
+- Менеджер
+- Авторизованный клиент
+- Неавторизованный клиент(гость)
+У администратора есть следующие возможности: просмотр (с фильтрацией, сортировкой, поиском)/добавление/редактирование/удаление товаров, просмотр /добавление/редактирование/удаление заказов.
+У менеджера есть следующие возможности: просмотр товаров (с фильтрацией, сортировкой, поиском), просмотр заказов.
+У авторизованного клиент есть следующие возможности: просмотр товаров (без фильтрации, сортировки, поиска).
+У неавторизованного клиента есть следующие возможности: просмотр товаров (без фильтрации, сортировки, поиска)
+## ПРИМЕНЕНИЕ
+### ПАРОЛИ
+Администратор
+- логин: admin
+- пароль: admin123
+Менеджер
+- логин: manager
+- пароль: manager123
+Пользователь
+- логин: client
+- пароль: client123
+### ЗАПУСК
+Как запустить программу:
+- скачайте файл с базой данных с расширением .sql
+- выполните sql-скрипт для создания базы данных
+- запустите main файл
+- введите нужные логин и пароль
+---------------------------------------
+блок-схема
+<mxfile host="app.diagrams.net" pages="2">
+  <diagram name="Страница-1" id="X0hqMTHKIq38vPscxq-U">
+    <mxGraphModel dx="1272" dy="562" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="sm_--0u_8nZF2gPV97tZ" name="Страница-2">
+    <mxGraphModel dx="1471" dy="803" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-31" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Начало" vertex="1">
+          <mxGeometry height="40" width="120" x="480" y="1050" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-40" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-43">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="1090" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-42" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-47">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-43" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Запуск приложения&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="120" x="480" y="1110" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-44" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Только просмотр товаров без возможности сортировки, фильтрации и поиска&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="140" x="340" y="1200" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-45" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-44">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="1185" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-46" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-51">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-47" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="&lt;div&gt;Пользователь авторизован?&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="140" x="480" y="1160" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-48" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="dN4HVjh4MU3QLz8hiL3D-53">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-49" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-55">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1035" y="1235" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-50" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="dN4HVjh4MU3QLz8hiL3D-57">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-51" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="&lt;div&gt;Роль пользователя&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="124" x="610" y="1210" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-52" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-53" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-84">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="2055" />
+            </Array>
+            <mxPoint x="650" y="1710" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-53" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Только просмотр товаров без возможности сортировки, фильтрации и поиска" vertex="1">
+          <mxGeometry height="70" width="140" x="450" y="1560" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-55" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Просмотр товаров с возможностью сортировки, фильтрации и поиска, а также просмотр заказов с теми же возможностями&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="170" x="950" y="1260" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-56" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-57" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-84">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="710" y="1690" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-57" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Просмотр товаров с возможностью сортировки, фильтрации и поиска, а также просмотр заказов с теми же возможностями" vertex="1">
+          <mxGeometry height="70" width="190" x="620" y="1460" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-59" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Да" vertex="1">
+          <mxGeometry height="30" width="60" x="620" y="1160" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-60" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Нет" vertex="1">
+          <mxGeometry height="30" width="60" x="420" y="1160" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-61" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Клиент" vertex="1">
+          <mxGeometry height="30" width="60" x="550" y="1210" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-62" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Администратор" vertex="1">
+          <mxGeometry height="30" width="60" x="820" y="1210" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-63" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;rotation=0;" value="Менеджер" vertex="1">
+          <mxGeometry height="30" width="60" x="680" y="1270" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-64" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Нажатие на кнопку &quot;Добавить товар&quot; или на карточку товара" vertex="1">
+          <mxGeometry height="50" width="155" x="958" y="1360" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-65" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Открытие окна для добавления или редактирования товара" vertex="1">
+          <mxGeometry height="60" width="172.5" x="950" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-66" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;" value="Обновление данных и вывод всех товаров" vertex="1">
+          <mxGeometry height="50" width="220" x="910" y="1640" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-67" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Внесение данных товара" vertex="1">
+          <mxGeometry height="50" width="153.75" x="959.25" y="1510" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-68" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Нажатие на кнопку &quot;Сохранить&quot;" vertex="1">
+          <mxGeometry height="40" width="195" x="938.75" y="1580" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-69" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-55" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-64" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="650" y="1560" as="sourcePoint" />
+            <mxPoint x="700" y="1510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-70" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-64" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-65" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="650" y="1560" as="sourcePoint" />
+            <mxPoint x="700" y="1510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-71" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-65" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-67" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="650" y="1680" as="sourcePoint" />
+            <mxPoint x="700" y="1630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-72" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-67" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-68" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="650" y="1680" as="sourcePoint" />
+            <mxPoint x="700" y="1630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-73" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-68" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.59;entryY=-0.05;entryDx=0;entryDy=0;entryPerimeter=0;" target="dN4HVjh4MU3QLz8hiL3D-66" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="650" y="1790" as="sourcePoint" />
+            <mxPoint x="700" y="1740" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-74" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Нажатие на кнопку &quot;Заказы&quot;" vertex="1">
+          <mxGeometry height="40" width="167.5" x="936.25" y="1710" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-75" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Нажатие на кнопку &quot;Создать заказ&quot; или нажатие на карточку заказа" vertex="1">
+          <mxGeometry height="60" width="157.5" x="941.25" y="1770" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-76" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Внесение данных заказа" vertex="1">
+          <mxGeometry height="50" width="120" x="959.25" y="1850" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-77" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Нажатие на кнопку &quot;Сохранить&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="960" y="1930" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-78" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;" value="Обновление данных и вывод всех заказов" vertex="1">
+          <mxGeometry height="70" width="145" x="947.5" y="2020" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-79" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-66" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-74" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="620" y="1920" as="sourcePoint" />
+            <mxPoint x="670" y="1870" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-80" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-74" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-75" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="870" y="1920" as="sourcePoint" />
+            <mxPoint x="920" y="1870" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-81" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-75" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-76" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="620" y="1780" as="sourcePoint" />
+            <mxPoint x="670" y="1730" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-82" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-76" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-77" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="620" y="2060" as="sourcePoint" />
+            <mxPoint x="670" y="2010" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-83" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-77" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-78" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="620" y="2060" as="sourcePoint" />
+            <mxPoint x="670" y="2010" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-84" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Нажатие на кнопку &quot;Выход&quot;" vertex="1">
+          <mxGeometry height="60" width="120" x="710" y="2025" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-87" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Открытие окна авторизации" vertex="1">
+          <mxGeometry height="60" width="120" x="710" y="2120" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-88" parent="1" style="ellipse;whiteSpace=wrap;html=1;" value="Конец" vertex="1">
+          <mxGeometry height="40" width="120" x="710" y="2210" as="geometry" />
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-89" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-78" style="endArrow=classic;html=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-84" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="500" y="2050" as="sourcePoint" />
+            <mxPoint x="550" y="2000" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-90" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-84" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-87" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="620" y="2190" as="sourcePoint" />
+            <mxPoint x="670" y="2140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dN4HVjh4MU3QLz8hiL3D-91" edge="1" parent="1" source="dN4HVjh4MU3QLz8hiL3D-87" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="dN4HVjh4MU3QLz8hiL3D-88" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="620" y="2190" as="sourcePoint" />
+            <mxPoint x="670" y="2140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+
